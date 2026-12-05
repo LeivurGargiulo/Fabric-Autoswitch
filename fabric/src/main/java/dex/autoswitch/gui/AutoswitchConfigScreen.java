@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -31,6 +32,7 @@ public class AutoswitchConfigScreen extends Screen {
     private boolean preferMinimumViableTool;
     private boolean skipDepletedItems;
     private boolean preserveDamagedTools;
+    private boolean backpackTools;
     private FeatureConfig.DisplayControl toggleMessageControl;
 
     private EditBox switchbackDelayField;
@@ -48,6 +50,7 @@ public class AutoswitchConfigScreen extends Screen {
         this.preferMinimumViableTool = fc.preferMinimumViableTool;
         this.skipDepletedItems = fc.skipDepletedItems;
         this.preserveDamagedTools = fc.preserveDamagedTools;
+        this.backpackTools = fc.backpackTools;
         this.toggleMessageControl = fc.toggleMessageControl;
     }
 
@@ -94,6 +97,12 @@ public class AutoswitchConfigScreen extends Screen {
         this.addRenderableWidget(Checkbox.builder(Component.translatable("autoswitch.config.preserve-damaged-tools"), this.font)
                 .pos(leftX, y).selected(preserveDamagedTools)
                 .onValueChange((cb, v) -> preserveDamagedTools = v)
+                .build());
+        y += rowHeight;
+        this.addRenderableWidget(Checkbox.builder(Component.translatable("autoswitch.config.backpack-tools"), this.font)
+                .pos(leftX, y).selected(backpackTools)
+                .tooltip(Tooltip.create(Component.translatable("autoswitch.config.backpack-tools.tooltip")))
+                .onValueChange((cb, v) -> backpackTools = v)
                 .build());
 
         int ry = 32;
@@ -151,6 +160,7 @@ public class AutoswitchConfigScreen extends Screen {
             fc.preferMinimumViableTool = preferMinimumViableTool;
             fc.skipDepletedItems = skipDepletedItems;
             fc.preserveDamagedTools = preserveDamagedTools;
+            fc.backpackTools = backpackTools;
             fc.toggleMessageControl = toggleMessageControl;
             fc.switchbackDelay = Math.max(0, switchbackDelay);
             fc.preventBlockSwitchAfterEntityAttack = Math.max(0, preventBlockDelay);
