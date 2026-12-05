@@ -50,10 +50,41 @@ public record SwitchContext(PlayerInventory<?> player, AutoSwitchConfig config,
     }
 
     public boolean switchSlot(int slot) {
+        var virtual = slot >= player.hotbarSlotCount();
+        var pending = switchState.backpackSlot();
+
+        if (pending >= 0) {
+            // The wanted tool is already in hand (the swapped out item sits in that slot now)
+            if (virtual && slot == pending) return false;
+            if (!virtual && slot == player.currentSelectedSlot()) return false;
+            // Put the previous tool back before doing anything else
+            player.selectSlot(pending);
+            switchState.setBackpackSlot(-1);
+        }
+
+        if (virtual) {
+            switchState.setBackpackSlot(slot);
+            player.selectSlot(slot);
+            return true;
+        }
+
         var switched = slot != player.currentSelectedSlot();
         player.selectSlot(slot);
 
         return switched;
+    }
+
+    /**
+     * Undoes a pending backpack swap.
+     *
+     * @return {@code true} if there was a swap to undo
+     */
+    public boolean swapBack() {
+        var pending = switchState.backpackSlot();
+        if (pending < 0) return false;
+        switchState.setBackpackSlot(-1);
+        player.selectSlot(pending);
+        return true;
     }
 
     public SwitchContext withTarget(Object o) {

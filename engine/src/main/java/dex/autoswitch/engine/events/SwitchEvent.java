@@ -95,6 +95,10 @@ public enum SwitchEvent {
         @Override
         public boolean perform(SwitchContext ctx) {
             if (disallowSwitchback(ctx)) return false;
+            if (ctx.swapBack()) {
+                handlePostSwitchback(ctx);
+                return true;
+            }
             if (ctx.switchSlot(ctx.switchState().getPrevSlot())) {
                 handlePostSwitchback(ctx);
                 return true;

@@ -103,6 +103,12 @@ public class FeatureConfig {
             """)
     public boolean preserveDamagedTools = true;
 
+    @Comment("""
+            Also consider the tool slots of a worn Traveler's Backpack. If the best tool is in the backpack it is \
+            swapped into your hand, and swapped back on switchback.\
+            """)
+    public boolean backpackTools = false;
+
     public enum DisplayControl {
         DEFAULT(true), CHAT(true),
         OFF(false);

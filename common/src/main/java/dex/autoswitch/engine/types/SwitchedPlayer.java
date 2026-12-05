@@ -1,5 +1,7 @@
 package dex.autoswitch.engine.types;
 
+import dex.autoswitch.Constants;
+import dex.autoswitch.compat.BackpackToolsCompat;
 import dex.autoswitch.config.subentries.FeatureConfig;
 import dex.autoswitch.engine.data.SelectionContext;
 import dex.autoswitch.engine.data.extensible.PlayerInventory;
@@ -18,6 +20,11 @@ import net.minecraft.world.item.ItemStack;
 public record SwitchedPlayer(Player player) implements PlayerInventory<ItemStack> {
     @Override
     public void selectSlot(int slot) {
+        if (slot >= hotbarSlotCount()) {
+            // Backpack tool slot: swap with the hand (calling again swaps back)
+            BackpackToolsCompat.swap(slot - hotbarSlotCount());
+            return;
+        }
         player.getInventory().setSelectedSlot(slot);
         // Fixes cases of event trigger being run on the integrated server thread
         if (player instanceof ServerPlayer serverPlayer) {
@@ -32,11 +39,28 @@ public record SwitchedPlayer(Player player) implements PlayerInventory<ItemStack
 
     @Override
     public int slotCount() {
+        return hotbarSlotCount() + backpackTools().size();
+    }
+
+    @Override
+    public int hotbarSlotCount() {
         return Inventory.getSelectionSize();
+    }
+
+    /** Backpack tool slots to consider, empty unless enabled and a swap is currently possible. */
+    private java.util.List<ItemStack> backpackTools() {
+        if (!Constants.CONFIG.featureConfig.backpackTools) return java.util.List.of();
+        if (player.isUsingItem() || !BackpackToolsCompat.canSwapInto(player.getMainHandItem())) return java.util.List.of();
+        return BackpackToolsCompat.tools(player);
     }
 
     @Override
     public ItemStack getTool(int slot) {
+        if (slot >= hotbarSlotCount()) {
+            var tools = backpackTools();
+            int i = slot - hotbarSlotCount();
+            return i < tools.size() ? tools.get(i) : ItemStack.EMPTY;
+        }
         return player.getInventory().getItem(slot);
     }
 

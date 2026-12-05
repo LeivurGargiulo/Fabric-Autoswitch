@@ -5,12 +5,25 @@ public class SwitchState {
     private boolean awaitingSwitchback;
     private boolean preventBlockAttack;
     private boolean doOffhandSwitch;
+    private int backpackSlot = -1;
 
     public void reset() {
+        backpackSlot = -1;
         prevSlot = 0;
         awaitingSwitchback = false;
         preventBlockAttack = false;
         doOffhandSwitch = false;
+    }
+
+    /**
+     * @return the virtual slot whose tool was swapped into the hand and has to be swapped back, or {@code -1}
+     */
+    public int backpackSlot() {
+        return backpackSlot;
+    }
+
+    public void setBackpackSlot(int backpackSlot) {
+        this.backpackSlot = backpackSlot;
     }
 
     public int getPrevSlot() {

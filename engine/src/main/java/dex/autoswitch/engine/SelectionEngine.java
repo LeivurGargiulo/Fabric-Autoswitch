@@ -194,7 +194,7 @@ public record SelectionEngine(Map<Action, Map<Selector, Set<Selector>>> configur
 
                 // Wrap around if we reach the end of the inventory
                 slot++;
-                slot %= inventory.slotCount();
+                slot %= inventory.hotbarSlotCount();
             } while (slot != inventory.currentSelectedSlot());
 
             if (toolMatch.matches()) {

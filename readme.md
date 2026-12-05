@@ -13,6 +13,14 @@ resource pack folder. A quick way to navigate there is by going to `Options > Re
 
 The mod can be toggled on/off in game by pressing `R` (default).
 
+## Fork: Traveler's Backpack tool slots
+
+This fork (by LeivurGargiulo) adds an optional `backpackTools` setting under `featureConfig` (default `false`).
+When enabled and a Traveler's Backpack is worn, the backpack's tool slots are considered too: if the best tool is
+in the backpack it is swapped into your main hand (using the backpack's own swap packet), and swapped back on
+switchback. The hotbar wins ties. No compile dependency: the backpack is accessed by reflection and the feature
+disables itself if the mod is missing or changed. Swapping needs the server's `allowToolSwapping` to be on.
+
 ---
 
 ## Configuration
